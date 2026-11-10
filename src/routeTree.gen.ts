@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnalisisAiRouteImport } from './routes/analisis-ai'
+import { Route as BlockchainRouteImport } from './routes/blockchain'
+import { Route as PengaturanRouteImport } from './routes/pengaturan'
+import { Route as QrCodeRouteImport } from './routes/qr-code'
+import { Route as RegistrasiRouteImport } from './routes/registrasi'
+import { Route as VerifikasiRouteImport } from './routes/verifikasi'
+import { Route as ProdukIndexRouteImport } from './routes/produk.index'
+import { Route as ProdukIdRouteImport } from './routes/produk.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnalisisAiRoute = AnalisisAiRouteImport.update({
+  id: '/analisis-ai',
+  path: '/analisis-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlockchainRoute = BlockchainRouteImport.update({
+  id: '/blockchain',
+  path: '/blockchain',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PengaturanRoute = PengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QrCodeRoute = QrCodeRouteImport.update({
+  id: '/qr-code',
+  path: '/qr-code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrasiRoute = RegistrasiRouteImport.update({
+  id: '/registrasi',
+  path: '/registrasi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifikasiRoute = VerifikasiRouteImport.update({
+  id: '/verifikasi',
+  path: '/verifikasi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProdukIndexRoute = ProdukIndexRouteImport.update({
+  id: '/produk/',
+  path: '/produk/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProdukIdRoute = ProdukIdRouteImport.update({
+  id: '/produk/$id',
+  path: '/produk/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/analisis-ai': typeof AnalisisAiRoute
+  '/blockchain': typeof BlockchainRoute
+  '/pengaturan': typeof PengaturanRoute
+  '/qr-code': typeof QrCodeRoute
+  '/registrasi': typeof RegistrasiRoute
+  '/verifikasi': typeof VerifikasiRoute
+  '/produk/$id': typeof ProdukIdRoute
+  '/produk/': typeof ProdukIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analisis-ai': typeof AnalisisAiRoute
+  '/blockchain': typeof BlockchainRoute
+  '/pengaturan': typeof PengaturanRoute
+  '/qr-code': typeof QrCodeRoute
+  '/registrasi': typeof RegistrasiRoute
+  '/verifikasi': typeof VerifikasiRoute
+  '/produk/$id': typeof ProdukIdRoute
+  '/produk': typeof ProdukIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/analisis-ai': typeof AnalisisAiRoute
+  '/blockchain': typeof BlockchainRoute
+  '/pengaturan': typeof PengaturanRoute
+  '/qr-code': typeof QrCodeRoute
+  '/registrasi': typeof RegistrasiRoute
+  '/verifikasi': typeof VerifikasiRoute
+  '/produk/$id': typeof ProdukIdRoute
+  '/produk/': typeof ProdukIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/analisis-ai'
+    | '/blockchain'
+    | '/pengaturan'
+    | '/qr-code'
+    | '/registrasi'
+    | '/verifikasi'
+    | '/produk/$id'
+    | '/produk/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/analisis-ai'
+    | '/blockchain'
+    | '/pengaturan'
+    | '/qr-code'
+    | '/registrasi'
+    | '/verifikasi'
+    | '/produk/$id'
+    | '/produk'
+  id:
+    | '__root__'
+    | '/'
+    | '/analisis-ai'
+    | '/blockchain'
+    | '/pengaturan'
+    | '/qr-code'
+    | '/registrasi'
+    | '/verifikasi'
+    | '/produk/$id'
+    | '/produk/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnalisisAiRoute: typeof AnalisisAiRoute
+  BlockchainRoute: typeof BlockchainRoute
+  PengaturanRoute: typeof PengaturanRoute
+  QrCodeRoute: typeof QrCodeRoute
+  RegistrasiRoute: typeof RegistrasiRoute
+  VerifikasiRoute: typeof VerifikasiRoute
+  ProdukIdRoute: typeof ProdukIdRoute
+  ProdukIndexRoute: typeof ProdukIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/analisis-ai': {
+      id: '/analisis-ai'
+      path: '/analisis-ai'
+      fullPath: '/analisis-ai'
+      preLoaderRoute: typeof AnalisisAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blockchain': {
+      id: '/blockchain'
+      path: '/blockchain'
+      fullPath: '/blockchain'
+      preLoaderRoute: typeof BlockchainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pengaturan': {
+      id: '/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof PengaturanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qr-code': {
+      id: '/qr-code'
+      path: '/qr-code'
+      fullPath: '/qr-code'
+      preLoaderRoute: typeof QrCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registrasi': {
+      id: '/registrasi'
+      path: '/registrasi'
+      fullPath: '/registrasi'
+      preLoaderRoute: typeof RegistrasiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verifikasi': {
+      id: '/verifikasi'
+      path: '/verifikasi'
+      fullPath: '/verifikasi'
+      preLoaderRoute: typeof VerifikasiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/produk/': {
+      id: '/produk/'
+      path: '/produk'
+      fullPath: '/produk/'
+      preLoaderRoute: typeof ProdukIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/produk/$id': {
+      id: '/produk/$id'
+      path: '/produk/$id'
+      fullPath: '/produk/$id'
+      preLoaderRoute: typeof ProdukIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnalisisAiRoute: AnalisisAiRoute,
+  BlockchainRoute: BlockchainRoute,
+  PengaturanRoute: PengaturanRoute,
+  QrCodeRoute: QrCodeRoute,
+  RegistrasiRoute: RegistrasiRoute,
+  VerifikasiRoute: VerifikasiRoute,
+  ProdukIdRoute: ProdukIdRoute,
+  ProdukIndexRoute: ProdukIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
