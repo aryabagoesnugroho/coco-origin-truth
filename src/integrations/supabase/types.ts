@@ -14,13 +14,125 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      batch_events: {
+        Row: {
+          batch_id: string
+          created_at: string
+          event_date: string
+          id: string
+          location: string | null
+          notes: string | null
+          stage: string
+          user_id: string
+        }
+        Insert: {
+          batch_id: string
+          created_at?: string
+          event_date?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          stage: string
+          user_id?: string
+        }
+        Update: {
+          batch_id?: string
+          created_at?: string
+          event_date?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          stage?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "batch_events_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      batches: {
+        Row: {
+          code: string
+          created_at: string
+          farm_name: string
+          harvest_date: string
+          id: string
+          location: string | null
+          notes: string | null
+          quantity: number
+          updated_at: string
+          user_id: string
+          variety: string
+          weight_kg: number | null
+        }
+        Insert: {
+          code?: string
+          created_at?: string
+          farm_name: string
+          harvest_date?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          quantity?: number
+          updated_at?: string
+          user_id?: string
+          variety?: string
+          weight_kg?: number | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          farm_name?: string
+          harvest_date?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          quantity?: number
+          updated_at?: string
+          user_id?: string
+          variety?: string
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+          phone: string | null
+          updated_at: string
+          village: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string
+          id: string
+          phone?: string | null
+          updated_at?: string
+          village?: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          updated_at?: string
+          village?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_batch_trace: { Args: { _code: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
