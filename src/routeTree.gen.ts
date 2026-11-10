@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RegistrasiRouteImport } from './routes/registrasi'
 import { Route as ProdukIndexRouteImport } from './routes/produk.index'
 import { Route as ProdukIdRouteImport } from './routes/produk.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrasiRoute = RegistrasiRouteImport.update({
+  id: '/registrasi',
+  path: '/registrasi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProdukIndexRoute = ProdukIndexRouteImport.update({
@@ -31,30 +37,34 @@ const ProdukIdRoute = ProdukIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/registrasi': typeof RegistrasiRoute
   '/produk/$id': typeof ProdukIdRoute
   '/produk/': typeof ProdukIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/registrasi': typeof RegistrasiRoute
   '/produk/$id': typeof ProdukIdRoute
   '/produk': typeof ProdukIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/registrasi': typeof RegistrasiRoute
   '/produk/$id': typeof ProdukIdRoute
   '/produk/': typeof ProdukIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/produk/$id' | '/produk/'
+  fullPaths: '/' | '/registrasi' | '/produk/$id' | '/produk/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/produk/$id' | '/produk'
-  id: '__root__' | '/' | '/produk/$id' | '/produk/'
+  to: '/' | '/registrasi' | '/produk/$id' | '/produk'
+  id: '__root__' | '/' | '/registrasi' | '/produk/$id' | '/produk/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RegistrasiRoute: typeof RegistrasiRoute
   ProdukIdRoute: typeof ProdukIdRoute
   ProdukIndexRoute: typeof ProdukIndexRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registrasi': {
+      id: '/registrasi'
+      path: '/registrasi'
+      fullPath: '/registrasi'
+      preLoaderRoute: typeof RegistrasiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/produk/': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RegistrasiRoute: RegistrasiRoute,
   ProdukIdRoute: ProdukIdRoute,
   ProdukIndexRoute: ProdukIndexRoute,
 }
