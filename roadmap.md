@@ -11,3 +11,9 @@
 - [ ] QR Code (generate + download)
 - [ ] Pengaturan
 - [ ] Sample data only for now (no saving to database yet)
+
+## Registrasi tersimpan
+- [ ] Penyimpanan permanen dan foto dengan akses aman
+- [ ] Form wajib, batch otomatis, pesan berhasil/gagal
+- [ ] Daftar dan detail membaca produk tersimpan
+- [ ] Uji validasi dan alur simpan sampai setelah muat ulang
