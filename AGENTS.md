@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Persist registrations and photo Blobs atomically in browser IndexedDB, hydrate the shared store once after mount, and clearly disclose device-only storage; Cloud is not ready and cross-device synchronization is not implemented.
+- Validate registration with shared Zod schemas in the form and persistence layer and verify image signatures; report success only after the IndexedDB transaction completes.

@@ -28,11 +28,12 @@ export const Route = createFileRoute("/produk/$id")({
 
 function ProductDetail() {
   const { id } = Route.useParams();
-  const { products, blocks } = useCocoStore();
+  const { products, blocks, storageReady } = useCocoStore();
   const origin = useOrigin();
   const p = products.find((x) => x.id === id);
 
   if (!p) {
+    if (!storageReady) return <p role="status" className="py-12 text-center text-muted-foreground">Memuat produk tersimpan…</p>;
     return (
       <div className="py-20 text-center">
         <h1 className="font-display text-2xl font-semibold">Produk tidak ditemukan</h1>
@@ -76,12 +77,18 @@ function ProductDetail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Panel title="Asal-usul Produk" action={<StatusBadge status={p.status} />}>
+            {p.photoUrl && <img src={p.photoUrl} alt={`Foto ${p.name}`} className="mb-5 max-h-96 w-full rounded-lg object-contain" />}
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <Info label="Produsen" value={p.producer} />
-              <Info label="Lokasi" value={`${p.village}, ${p.region}`} icon={<MapPin className="size-3.5" />} />
+              <Info label="Lokasi" value={[p.village, p.region].filter(Boolean).join(", ")} icon={<MapPin className="size-3.5" />} />
+              <Info label="Nomor batch" value={p.batchCode} />
+              <Info label="Jenis bahan baku" value={p.rawMaterial ?? "Nira kelapa"} />
+              <Info label="Warna gula kelapa" value={p.color ?? "Belum dilaporkan"} />
+              <Info label="Aroma" value={p.aroma ?? "Belum dilaporkan"} />
+              <Info label="Tekstur" value={p.texture ?? "Belum dilaporkan"} />
               <Info label="Tanggal produksi" value={formatDate(p.productionDate)} />
               <Info label="Tanggal registrasi" value={formatDate(p.registeredAt)} />
-              <Info label="Berat total" value={`${formatNumber(p.weightKg)} kg`} />
+              <Info label="Berat total" value={p.weightKg ? `${formatNumber(p.weightKg)} kg` : "Tidak dilaporkan"} />
               <Info label="Pohon kelapa disadap" value={p.treeCount ? `${p.treeCount} pohon` : "Tidak dilaporkan"} />
               <Info label="Metode pengolahan" value={p.method} />
               <Info label="Jumlah batch" value={`${p.batchCount} batch`} />

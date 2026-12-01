@@ -97,7 +97,7 @@ function ProductsPage() {
         </div>
 
         <div className="-mx-5 mt-5 -mb-5 overflow-x-auto border-t">
-          <Table>
+          <Table className="min-w-[1100px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="pl-5">ID / Produk</TableHead>
@@ -114,22 +114,22 @@ function ProductsPage() {
             <TableBody>
               {rows.map((p) => (
                 <TableRow key={p.id}>
-                  <TableCell className="pl-5">
+                  <TableCell className="min-w-64 pl-5">
                     <p className="font-medium">{p.name}</p>
-                    <p className="font-mono text-xs text-muted-foreground">{p.id}</p>
+                    <p title={p.id} className="max-w-64 truncate font-mono text-xs text-muted-foreground">{p.id}</p>
                   </TableCell>
                   <TableCell className="text-sm whitespace-nowrap">{p.type}</TableCell>
                   <TableCell className="text-sm">
                     <p>{p.producer}</p>
                     <p className="text-xs text-muted-foreground">
-                      {p.village}, {p.region.split(",")[0]}
+                      {[p.village, p.region.split(",")[0]].filter(Boolean).join(", ")}
                     </p>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">
+                  <TableCell className="font-mono text-xs whitespace-nowrap">
                     {p.batchCode}
                     <span className="block text-muted-foreground">{p.batchCount} batch</span>
                   </TableCell>
-                  <TableCell className="text-sm whitespace-nowrap tabular-nums">{formatNumber(p.weightKg)} kg</TableCell>
+                  <TableCell className="text-sm whitespace-nowrap tabular-nums">{p.weightKg ? `${formatNumber(p.weightKg)} kg` : "—"}</TableCell>
                   <TableCell className="text-sm whitespace-nowrap">{formatDate(p.productionDate)}</TableCell>
                   <TableCell>
                     <ScoreBadge score={p.aiScore} />
@@ -165,7 +165,7 @@ function ProductsPage() {
         </div>
       </Panel>
       <p className="text-xs text-muted-foreground">
-        Menampilkan {rows.length} dari {products.length} produk.
+        Menampilkan {rows.length} dari {products.length} produk · Produk registrasi tersimpan di perangkat ini; produk lainnya merupakan contoh.
       </p>
     </div>
   );

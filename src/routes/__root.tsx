@@ -17,6 +17,8 @@ import { AppSidebar } from "@/components/cocotrace/AppSidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { toast } from "sonner";
+import { initializeProductStorage } from "@/lib/cocotrace-store";
 
 function NotFoundComponent() {
   return (
@@ -129,6 +131,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    void initializeProductStorage().catch((error: unknown) => {
+      toast.error("Produk tersimpan gagal dimuat", { description: error instanceof Error ? error.message : "Coba muat ulang halaman." });
+    });
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -143,7 +150,7 @@ function RootComponent() {
                 <Outlet />
               </main>
               <footer className="no-print border-t px-4 py-4 text-center text-xs text-muted-foreground md:px-8">
-                CocoTrace · Data contoh untuk demonstrasi · Simulasi blockchain
+                CocoTrace · Produk dan foto tersimpan di perangkat ini · Simulasi blockchain
               </footer>
             </SidebarInset>
           </div>

@@ -3,8 +3,8 @@
 - [ ] Design system: dark green, white, cream
 - [ ] App shell: left sidebar with icons, header with logo + user profile
 - [ ] Dashboard: stats, product chart, latest products table
-- [ ] Data Produk (list + detail)
-- [ ] Registrasi Produk (form adds product + blockchain block)
+- [x] Data Produk (list + detail)
+- [x] Registrasi Produk (form adds product + blockchain block)
 - [ ] Analisis AI (simulated authenticity scoring)
 - [ ] Verifikasi Komunitas (votes → verified)
 - [ ] Blockchain Records (hash chain + validation)
@@ -13,7 +13,9 @@
 - [ ] Sample data only for now (no saving to database yet)
 
 ## Registrasi tersimpan
-- [ ] Penyimpanan permanen dan foto dengan akses aman
-- [ ] Form wajib, batch otomatis, pesan berhasil/gagal
-- [ ] Daftar dan detail membaca produk tersimpan
-- [ ] Uji validasi dan alur simpan sampai setelah muat ulang
+- [x] Penyimpanan produk dan foto di perangkat (IndexedDB)
+- [x] Form wajib, batch otomatis, pesan berhasil/gagal
+- [x] Daftar dan detail membaca produk tersimpan
+- [x] Uji validasi dan alur simpan sampai setelah muat ulang
+
+Penyimpanan saat ini khusus perangkat/browser ini. Sinkronisasi Lovable Cloud tidak diterapkan karena layanan belum siap.

@@ -28,6 +28,12 @@ export type Product = {
   aiScore: number | null;
   status: ProductStatus;
   votes: Vote[];
+  rawMaterial?: string;
+  color?: string;
+  aroma?: string;
+  texture?: string;
+  photoUrl?: string;
+  persisted?: boolean;
 };
 
 export type Member = {

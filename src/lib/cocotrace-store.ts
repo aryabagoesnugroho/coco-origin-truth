@@ -1,14 +1,17 @@
-// In-memory app store seeded with sample data. Changes last until the page is refreshed.
+// Shared demo state; registered products and photo Blobs are persisted in IndexedDB.
 import { useSyncExternalStore } from "react";
 
 import { mineBlock, type Block, type BlockType } from "./blockchain";
 import { SEED_PRODUCTS, type Product, type ProductType, type Vote } from "./cocotrace-data";
 import { resolveStatus, verdictFor, type ProductStatus, type Verdict } from "./cocotrace-rules";
+import { registrationSchema, type RegistrationInput } from "./product-registration";
+import { loadStoredProducts, persistProduct } from "./product-storage";
 
 export type CocoState = {
   products: Product[];
   blocks: Block[];
   tampered: { index: number; original: string } | null;
+  storageReady: boolean;
 };
 
 type ChainEvent = { timestamp: string; type: BlockType; productId: string | null; data: string };
@@ -64,10 +67,24 @@ const initialState: CocoState = {
   products: SEED_PRODUCTS,
   blocks: buildSeedChain(SEED_PRODUCTS),
   tampered: null,
+  storageReady: false,
 };
 
 let state: CocoState = initialState;
 const listeners = new Set<() => void>();
+let storageInitialization: Promise<void> | undefined;
+
+export function initializeProductStorage() {
+  storageInitialization ??= loadStoredProducts().then((products) => {
+    const merged = [...state.products.filter((p) => !products.some((stored) => stored.id === p.id)), ...products];
+    setState({ ...state, products: merged, blocks: buildSeedChain(merged), storageReady: true });
+  }).catch((error: unknown) => {
+    setState({ ...state, storageReady: true });
+    storageInitialization = undefined;
+    throw error;
+  });
+  return storageInitialization;
+}
 
 function setState(next: CocoState) {
   state = next;
@@ -106,20 +123,27 @@ export type NewProductInput = {
   localKnowledge: string[];
 };
 
-export function addProduct(input: NewProductInput): Product {
-  const nums = state.products.map((p) => Number(p.id.split("-").at(-1)));
-  const next = Math.max(0, ...nums) + 1;
-  const year = input.productionDate.slice(0, 4);
+export async function addProduct(input: RegistrationInput, photo: Blob, batchCode: string): Promise<Product> {
+  const parsed = registrationSchema.parse(input);
+  await initializeProductStorage();
+  if (!/^BT-\d{8}-[0-9A-F]{8}$/.test(batchCode)) throw new Error("Nomor batch tidak valid. Muat ulang formulir.");
   const product: Product = {
-    ...input,
-    id: `GK-${year}-${String(next).padStart(4, "0")}`,
-    batchCode: `BT-${input.productionDate.slice(5, 7)}${String(next).padStart(2, "0")}`,
+    ...parsed,
+    id: `GK-${parsed.productionDate.slice(0, 4)}-${crypto.randomUUID().toUpperCase()}`,
+    batchCode,
+    village: "",
+    weightKg: 0,
+    treeCount: 0,
+    localKnowledge: [],
+    persisted: true,
     batchCount: 1,
     registeredAt: today(),
     aiScore: null,
     status: "menunggu",
     votes: [],
   };
+  await persistProduct(product, photo);
+  product.photoUrl = URL.createObjectURL(photo);
   setState({
     ...state,
     products: [...state.products, product],

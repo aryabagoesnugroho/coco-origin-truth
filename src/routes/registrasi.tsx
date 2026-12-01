@@ -1,261 +1,142 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { BrainCircuit, CheckCircle2, FilePlus2, Link2, QrCode, Users } from "lucide-react";
-import { useState } from "react";
+import { CheckCircle2, FilePlus2, ImagePlus, LoaderCircle, Save } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { PageHeader, Panel } from "@/components/cocotrace/ui";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LOCAL_PRACTICES, PRODUCT_TYPES, REGIONS, type ProductType } from "@/lib/cocotrace-data";
+import { PRODUCT_TYPES } from "@/lib/cocotrace-data";
 import { addProduct } from "@/lib/cocotrace-store";
+import { makeBatchCode, registrationSchema, type RegistrationInput } from "@/lib/product-registration";
+import { validateProductPhoto } from "@/lib/product-storage";
 
 export const Route = createFileRoute("/registrasi")({
-  head: () => ({
-    meta: [
-      { title: "Registrasi Produk — CocoTrace" },
-      { name: "description", content: "Daftarkan batch gula kelapa baru lengkap dengan asal-usul dan praktik pengetahuan lokal." },
-      { property: "og:title", content: "Registrasi Produk — CocoTrace" },
-      { property: "og:description", content: "Formulir registrasi produk gula kelapa CocoTrace." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: "Registrasi Produk — CocoTrace" },
+    { name: "description", content: "Daftarkan produk gula kelapa dengan asal produksi, karakteristik, nomor batch otomatis, dan foto produk." },
+    { property: "og:title", content: "Registrasi Produk — CocoTrace" },
+    { property: "og:description", content: "Registrasi produk gula kelapa beserta foto dan asal-usulnya di CocoTrace." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: RegisterPage,
 });
 
-const schema = z.object({
-  name: z.string().trim().min(3, "Nama produk minimal 3 karakter").max(80),
-  type: z.enum(["Gula Semut", "Gula Cetak", "Gula Cair"]),
-  producer: z.string().trim().min(3, "Nama produsen wajib diisi").max(80),
-  village: z.string().trim().min(2, "Desa wajib diisi").max(60),
-  region: z.string().min(1, "Pilih kabupaten"),
-  productionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal produksi wajib diisi"),
-  weightKg: z.coerce.number().positive("Berat harus lebih dari 0").max(100000),
-  treeCount: z.coerce.number().int().min(0).max(100000),
-  method: z.string().trim().min(3, "Metode pengolahan wajib diisi").max(120),
-});
-
-type FormState = {
-  name: string;
-  type: ProductType;
-  producer: string;
-  village: string;
-  region: string;
-  productionDate: string;
-  weightKg: string;
-  treeCount: string;
-  method: string;
-};
-
-const empty: FormState = {
-  name: "",
-  type: "Gula Semut",
-  producer: "",
-  village: "",
-  region: "",
-  productionDate: "",
-  weightKg: "",
-  treeCount: "",
-  method: "Tradisional, tungku kayu bakar",
-};
-
-const steps = [
-  { icon: FilePlus2, title: "Registrasi", text: "Data asal-usul & praktik lokal dicatat." },
-  { icon: BrainCircuit, title: "Analisis AI", text: "Skor keaslian dari parameter mutu." },
-  { icon: Users, title: "Verifikasi Komunitas", text: `Penderes & tokoh desa memberi penilaian.` },
-  { icon: Link2, title: "Blockchain", text: "Setiap tahap dikunci dalam blok berantai." },
-  { icon: QrCode, title: "QR Code", text: "Pembeli memindai untuk melihat jejaknya." },
+const empty: RegistrationInput = { name: "", producer: "", region: "", productionDate: "", type: "Gula Semut", rawMaterial: "", color: "", aroma: "", texture: "", method: "" };
+const fields: { key: Exclude<keyof RegistrationInput, "type">; label: string; placeholder?: string; type?: string }[] = [
+  { key: "name", label: "Nama produk", placeholder: "Gula Semut Organik Cilongok" },
+  { key: "producer", label: "Nama produsen", placeholder: "KTH Manggar Sari" },
+  { key: "region", label: "Asal daerah produksi", placeholder: "Cilongok, Banyumas, Jawa Tengah" },
+  { key: "productionDate", label: "Tanggal produksi", type: "date" },
+  { key: "rawMaterial", label: "Jenis bahan baku", placeholder: "Nira kelapa murni" },
+  { key: "color", label: "Warna gula kelapa", placeholder: "Cokelat keemasan" },
+  { key: "aroma", label: "Aroma", placeholder: "Karamel alami, khas nira kelapa" },
+  { key: "texture", label: "Tekstur", placeholder: "Butiran halus dan kering" },
+  { key: "method", label: "Metode pengolahan", placeholder: "Tradisional, tungku kayu bakar" },
 ];
 
 function RegisterPage() {
   const navigate = useNavigate();
-  const [form, setForm] = useState<FormState>(empty);
-  const [practices, setPractices] = useState<string[]>([]);
-  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [form, setForm] = useState<RegistrationInput>(empty);
+  const [token, setToken] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const batchCode = token ? makeBatchCode(form.productionDate || new Date().toISOString().slice(0, 10), token) : "";
 
-  const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
+  useEffect(() => { setToken(crypto.randomUUID().slice(0, 8).toUpperCase()); }, []);
+  useEffect(() => {
+    if (!photo) { setPreview(""); return; }
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = schema.safeParse(form);
-    if (!parsed.success) {
-      const errs: Partial<Record<keyof FormState, string>> = {};
-      for (const issue of parsed.error.issues) {
-        const key = issue.path[0] as keyof FormState;
-        errs[key] ??= issue.message;
-      }
-      setErrors(errs);
-      toast.error("Periksa kembali formulir", { description: "Beberapa isian belum lengkap." });
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (saving) return;
+    setSaveError("");
+    const parsed = registrationSchema.safeParse(form);
+    const issues: Record<string, string> = {};
+    if (!parsed.success) for (const issue of parsed.error.issues) issues[String(issue.path[0])] ??= issue.message;
+    if (!photo) issues['photo'] = "Foto produk wajib diunggah";
+    else {
+      try { await validateProductPhoto(photo); }
+      catch (error) { issues['photo'] = error instanceof Error ? error.message : "Foto tidak valid"; }
+    }
+    setErrors(issues);
+    if (!parsed.success || !photo || Object.keys(issues).length) {
+      toast.error("Periksa kembali formulir", { description: "Lengkapi semua kolom wajib dan foto produk." });
       return;
     }
-    setErrors({});
-    const product = addProduct({ ...parsed.data, localKnowledge: practices });
-    toast.success("Produk berhasil didaftarkan", {
-      description: `${product.id} tercatat di blockchain dan menunggu analisis AI.`,
-    });
-    navigate({ to: "/produk/$id", params: { id: product.id } });
-  };
+    setSaving(true);
+    try {
+      const product = await addProduct(parsed.data, photo, batchCode);
+      toast.success("Produk berhasil disimpan", { description: `Nomor batch ${product.batchCode}` });
+      await navigate({ to: "/produk/$id", params: { id: product.id } });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Produk gagal disimpan. Silakan coba lagi.";
+      setSaveError(message);
+      toast.error("Produk gagal disimpan", { description: message });
+    } finally { setSaving(false); }
+  }
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={FilePlus2}
-        title="Registrasi Produk"
-        description="Daftarkan batch gula kelapa baru. Data ini menjadi blok pertama dalam jejak keaslian produk."
-      />
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <form onSubmit={onSubmit} className="space-y-6 lg:col-span-2" noValidate>
-          <Panel title="Informasi Produk">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nama produk" error={errors.name} className="sm:col-span-2">
-                <Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="cth. Gula Semut Organik Cilongok" />
-              </Field>
-              <Field label="Jenis produk">
-                <Select value={form.type} onValueChange={(v) => set("type", v as ProductType)}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRODUCT_TYPES.map((t) => (
-                      <SelectItem key={t} value={t}>
-                        {t}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field label="Tanggal produksi" error={errors.productionDate}>
-                <Input type="date" value={form.productionDate} onChange={(e) => set("productionDate", e.target.value)} />
-              </Field>
-              <Field label="Berat total (kg)" error={errors.weightKg}>
-                <Input type="number" inputMode="decimal" min={0} value={form.weightKg} onChange={(e) => set("weightKg", e.target.value)} placeholder="250" />
-              </Field>
-              <Field label="Jumlah pohon disadap" error={errors.treeCount}>
-                <Input type="number" inputMode="numeric" min={0} value={form.treeCount} onChange={(e) => set("treeCount", e.target.value)} placeholder="120" />
-              </Field>
-              <Field label="Metode pengolahan" error={errors.method} className="sm:col-span-2">
-                <Input value={form.method} onChange={(e) => set("method", e.target.value)} />
-              </Field>
+  return <div className="space-y-6">
+    <PageHeader icon={FilePlus2} title="Registrasi Produk" description="Gula kelapa · Asal produksi · Karakteristik produk" />
+    <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-3">
+      <div className="space-y-6 lg:col-span-2">
+        <Panel title="Informasi Produk">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Label htmlFor="batchCode" className="mb-1.5 block">Nomor batch otomatis</Label>
+              <Input id="batchCode" value={batchCode} readOnly className="bg-muted font-mono text-sm" />
             </div>
-          </Panel>
-
-          <Panel title="Produsen & Lokasi">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nama produsen / kelompok tani" error={errors.producer} className="sm:col-span-2">
-                <Input value={form.producer} onChange={(e) => set("producer", e.target.value)} placeholder="cth. KTH Manggar Sari" />
-              </Field>
-              <Field label="Desa" error={errors.village}>
-                <Input value={form.village} onChange={(e) => set("village", e.target.value)} placeholder="cth. Cilongok" />
-              </Field>
-              <Field label="Kabupaten" error={errors.region}>
-                <Select value={form.region} onValueChange={(v) => set("region", v)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Pilih kabupaten" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {REGIONS.map((r) => (
-                      <SelectItem key={r} value={r}>
-                        {r}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
+            {fields.map((field) => <div key={field.key} className={field.key === "method" ? "sm:col-span-2" : ""}>
+              <Label htmlFor={field.key} className="mb-1.5 block">{field.label} <span className="text-destructive">*</span></Label>
+              <Input id={field.key} type={field.type || "text"} required maxLength={field.key === "name" || field.key === "producer" || field.key === "color" || field.key === "aroma" || field.key === "texture" ? 80 : 120} value={form[field.key]} placeholder={field.placeholder} disabled={saving}
+                aria-invalid={Boolean(errors[field.key])} aria-describedby={errors[field.key] ? `${field.key}-error` : undefined}
+                onChange={(event) => setForm((old) => ({ ...old, [field.key]: event.target.value }))} />
+              {errors[field.key] && <p id={`${field.key}-error`} className="mt-1 text-xs text-destructive">{errors[field.key]}</p>}
+            </div>)}
+            <div>
+              <Label htmlFor="type" className="mb-1.5 block">Jenis produk <span className="text-destructive">*</span></Label>
+              <Select value={form.type} disabled={saving} onValueChange={(value) => {
+                const type = PRODUCT_TYPES.find((option) => option === value);
+                if (type) setForm((old) => ({ ...old, type }));
+              }}><SelectTrigger id="type"><SelectValue /></SelectTrigger><SelectContent>
+                {PRODUCT_TYPES.map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}
+              </SelectContent></Select>
             </div>
-          </Panel>
-
-          <Panel title="Pengetahuan Lokal" description="Centang praktik tradisional yang diterapkan pada batch ini">
-            <div className="grid gap-2 sm:grid-cols-2">
-              {LOCAL_PRACTICES.map((p) => {
-                const checked = practices.includes(p);
-                return (
-                  <label
-                    key={p}
-                    className="flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition-colors hover:bg-muted has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary-soft"
-                  >
-                    <Checkbox
-                      checked={checked}
-                      onCheckedChange={(c) =>
-                        setPractices((prev) => (c ? [...prev, p] : prev.filter((x) => x !== p)))
-                      }
-                      className="mt-0.5"
-                    />
-                    {p}
-                  </label>
-                );
-              })}
-            </div>
-          </Panel>
-
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setForm(empty);
-                setPractices([]);
-                setErrors({});
-              }}
-            >
-              Reset
-            </Button>
-            <Button type="submit" size="lg">
-              <CheckCircle2 /> Daftarkan & Catat di Blockchain
-            </Button>
           </div>
-        </form>
-
-        <aside className="space-y-6">
-          <Panel title="Alur Verifikasi">
-            <ol className="space-y-4">
-              {steps.map((s, i) => (
-                <li key={s.title} className="flex gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-                    <s.icon className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold">
-                      {i + 1}. {s.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{s.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-          <div className="rounded-2xl bg-secondary p-5 text-sm text-secondary-foreground">
-            <p className="font-semibold">Tips</p>
-            <p className="mt-1 text-secondary-foreground/80">
-              Semakin lengkap praktik pengetahuan lokal yang dilaporkan, semakin mudah komunitas memverifikasi keaslian produk.
-            </p>
-          </div>
-        </aside>
+        </Panel>
+        {saveError && <p role="alert" className="rounded-lg border border-destructive bg-destructive/10 p-4 text-sm text-destructive">{saveError}</p>}
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button type="button" variant="outline" disabled={saving} onClick={() => {
+            setForm(empty); setPhoto(null); setErrors({}); setSaveError(""); setToken(crypto.randomUUID().slice(0, 8).toUpperCase());
+            if (fileInput.current) fileInput.current.value = "";
+          }}>Reset</Button>
+          <Button type="submit" size="lg" disabled={saving || !token}>
+            {saving ? <LoaderCircle className="animate-spin" /> : <Save />} {saving ? "Menyimpan…" : "Simpan Produk"}
+          </Button>
+        </div>
       </div>
-    </div>
-  );
-}
-
-function Field({
-  label,
-  error,
-  className,
-  children,
-}: {
-  label: string;
-  error?: string | undefined;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={className}>
-      <Label className="mb-1.5 block text-sm font-medium">{label}</Label>
-      {children}
-      {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
-    </div>
-  );
+      <div className="space-y-4">
+        <Panel title="Foto Produk">
+          <Label htmlFor="photo" className="mb-3 block">Upload foto produk <span className="text-destructive">*</span></Label>
+          {preview ? <img src={preview} alt="Foto produk yang akan disimpan" className="mb-4 aspect-square w-full rounded-lg border object-contain" /> :
+            <div className="mb-4 flex aspect-square items-center justify-center rounded-lg border border-dashed bg-muted"><ImagePlus className="size-12 text-muted-foreground" /></div>}
+          <Input ref={fileInput} id="photo" type="file" accept="image/jpeg,image/png,image/webp" required disabled={saving} className="h-auto w-full min-w-0 py-2 text-xs" aria-invalid={Boolean(errors['photo'])} aria-describedby="photo-info" onChange={(event) => { setPhoto(event.target.files?.[0] ?? null); setErrors((old) => ({ ...old, photo: "" })); }} />
+          <p id="photo-info" className="mt-2 text-xs text-muted-foreground">JPG, PNG, WebP · Maksimal 5 MB</p>
+          {errors['photo'] && <p role="alert" className="mt-2 text-xs text-destructive">{errors['photo']}</p>}
+        </Panel>
+        <p className="flex items-start gap-2 text-xs text-muted-foreground"><CheckCircle2 className="size-4 shrink-0 text-primary" />Produk dan foto tersimpan di perangkat ini, bukan antarperangkat.</p>
+      </div>
+    </form>
+  </div>;
 }
