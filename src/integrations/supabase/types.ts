@@ -25,6 +25,7 @@ export type Database = {
           stage: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           created_at?: string
@@ -70,6 +71,7 @@ export type Database = {
           variety: string
           weight_kg: number | null
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -109,6 +111,7 @@ export type Database = {
           updated_at: string
           village: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string
