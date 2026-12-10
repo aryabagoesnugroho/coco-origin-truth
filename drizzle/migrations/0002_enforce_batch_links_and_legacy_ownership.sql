@@ -1,0 +1,12 @@
+ALTER TABLE public.batches ALTER COLUMN product_id SET NOT NULL;
+DROP POLICY "Own events select" ON public.batch_events;
+DROP POLICY "Own events insert" ON public.batch_events;
+DROP POLICY "Own events update" ON public.batch_events;
+DROP POLICY "Own events delete" ON public.batch_events;
+CREATE POLICY events_read ON public.batch_events FOR SELECT TO authenticated USING (public.owns_batch(batch_id) OR public.assigned_batch(batch_id));
+CREATE POLICY events_insert ON public.batch_events FOR INSERT TO authenticated WITH CHECK (user_id = (select auth.uid()) AND public.owns_batch(batch_id));
+CREATE POLICY events_update ON public.batch_events FOR UPDATE TO authenticated USING (user_id = (select auth.uid()) AND public.owns_batch(batch_id)) WITH CHECK (user_id = (select auth.uid()) AND public.owns_batch(batch_id));
+CREATE POLICY events_delete ON public.batch_events FOR DELETE TO authenticated USING (user_id = (select auth.uid()) AND public.owns_batch(batch_id));
+ALTER POLICY "Own profile select" ON public.profiles USING (id = (select auth.uid()));
+ALTER POLICY "Own profile insert" ON public.profiles WITH CHECK (id = (select auth.uid()));
+ALTER POLICY "Own profile update" ON public.profiles USING (id = (select auth.uid())) WITH CHECK (id = (select auth.uid()));

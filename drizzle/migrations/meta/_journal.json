@@ -8,6 +8,20 @@
       "when": 1794301962010,
       "tag": "0000_cocotrace_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796876947734,
+      "tag": "0001_cocotrace_product_traceability",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796877015605,
+      "tag": "0002_enforce_batch_links_and_legacy_ownership",
+      "breakpoints": true
     }
   ]
 }

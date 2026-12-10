@@ -1,5 +1,11 @@
 # CocoTrace roadmap
 
+## Database PostgreSQL
+- [ ] Terapkan relasi profiles, products, batches, inspections, ai_analyses, verifications, blockchain_records, distributions
+- [ ] Batasi akses produsen, penugasan verifikator, dan publikasi konsumen dengan RLS
+- [ ] Verifikasi struktur dan aturan akses pada database terhubung
+- [ ] Pertahankan registrasi perangkat sampai database dapat diverifikasi
+
 - [ ] Design system: dark green, white, cream
 - [ ] App shell: left sidebar with icons, header with logo + user profile
 - [ ] Dashboard: stats, product chart, latest products table
